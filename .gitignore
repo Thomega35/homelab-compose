@@ -1,5 +1,8 @@
 .env
 config.json
+/todo.md
+/homeassistant/shutter-card.js
+.private/
 grafana/secrets/*
 !grafana/secrets/*.dist
 restic/secrets/*
