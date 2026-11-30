@@ -35,7 +35,7 @@ The raw-directory snapshot above had no SQL dump. Successful recovery of a copie
 live database does **not** guarantee that future copies are consistent.
 
 The restic job now runs [dump-mariadb.sh](../restic/dump-mariadb.sh) before each
-backup, using `BOOKSTACK_DB_CONTAINER` (default `oscp-bookstack-db`). It writes
+two-hourly local backup, using `BOOKSTACK_DB_CONTAINER` (default `oscp-bookstack-db`). It writes
 `$DUMP_DIR/<container>.sql`; the default path is
 `/data/backups/postgres/oscp-bookstack-db.sql`. The directory name is retained for
 compatibility with existing PostgreSQL backups.

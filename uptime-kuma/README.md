@@ -1,6 +1,6 @@
 # Reliability alerts
 
-Five `[Reliability]` JSON-query monitors use the existing default Discord
+Six `[Reliability]` JSON-query monitors use the existing default Discord
 notification in Uptime Kuma. They check every 20 seconds and allow three retries
 before reporting an outage. Recovery notifications use Kuma's normal behavior;
 repeated outage reminders are disabled.
@@ -10,6 +10,7 @@ repeated outage reminders are disabled.
 | Authentik login flow | The anonymous default authentication flow API returns HTTP 200 and the identification stage. |
 | NAS mounts | Both `/mnt/nas` and `/mnt/nas-images` report nonempty CIFS filesystems, and the host exporter is up. |
 | NAS backup freshness | The latest snapshot is younger than the homepage limit, currently 3 hours. |
+| NAS file backup freshness | The latest daily NAS-files snapshot is younger than the separate 30-hour limit. |
 | Off-site backup freshness | The latest snapshot is younger than the homepage limit, currently 100 hours. |
 | Container restart loops | No container's Docker automatic restart counter rises by 3 within 10 minutes; restart collection is present and younger than 120 seconds. |
 
@@ -58,7 +59,7 @@ docker exec uptime-kuma rm /tmp/reliability.js
 Run only inside the main Uptime Kuma container. The script requires one active
 Kuma user and one default Discord notification owned by that user. It checks
 live probe responses, takes a private online SQLite backup, and creates or
-updates only the five managed monitors through Kuma's native Socket.IO API.
+updates only the six managed monitors through Kuma's native Socket.IO API.
 Existing notification bindings on managed monitors are preserved. Local
 administrative authentication is kept in memory; credentials are never printed
 or saved by the script.
@@ -78,7 +79,7 @@ The shared Discord notification uses a native custom template:
 - ✅ **UP** for recovery.
 - 🧪 **TEST** for test messages.
 
-This applies to every monitor attached to that notification, not only the five
+This applies to every monitor attached to that notification, not only the six
 reliability monitors. As approved, formatted text replaces the previous rich
 embeds. It retains the service name, time, error/status details, optional ping
 and service URL, respecting the URL-hiding setting when generating the template.

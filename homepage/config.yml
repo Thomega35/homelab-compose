@@ -38,6 +38,9 @@ backups:
   - name: NAS
     file: nas.json
     max_age_hours: 3 # every 2 hours
+  - name: NAS files
+    file: nas-files.json
+    max_age_hours: 30 # daily, with six hours for a slow or delayed run
   - name: WDMyCloud Abbaye
     file: rpi.json
     max_age_hours: 100 # Monday and Thursday at 02:00

@@ -53,6 +53,12 @@ const probes = [
         jsonPath: backupHealthy("NAS"),
     },
     {
+        name: "[Reliability] NAS file backup freshness",
+        description: "Uses the homepage NAS-files backup-age limit (currently 30 hours); missing snapshots or homepage state older than 60 seconds fail.",
+        url: "http://homepage:8080/api/state",
+        jsonPath: backupHealthy("NAS files"),
+    },
+    {
         name: "[Reliability] Off-site backup freshness",
         description: "Uses the homepage off-site backup-age limit (currently 100 hours); missing snapshots or homepage state older than 60 seconds fail.",
         url: "http://homepage:8080/api/state",

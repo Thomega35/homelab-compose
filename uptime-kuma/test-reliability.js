@@ -45,6 +45,13 @@ if (process.argv.includes("--promql-fixtures")) {
         data.backups[0].snapshots[0].time -= 3600000;
         assert.equal(await passes(backupHealthy("WDMyCloud Abbaye"), data), false);
     });
+    test("daily NAS files use the separate 30-hour limit", async () => {
+        const data = state(29 * 3600000, 30);
+        data.backups[0].name = "NAS files";
+        assert.equal(await passes(backupHealthy("NAS files"), data), true);
+        data.backups[0].snapshots[0].time -= 3600000;
+        assert.equal(await passes(backupHealthy("NAS files"), data), false);
+    });
     test("missing snapshots and missing repositories do not pass", async () => {
         const data = state(0);
         data.backups[0].snapshots = [];

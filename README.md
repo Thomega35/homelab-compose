@@ -26,7 +26,7 @@ Simple Docker Compose files for my homelab services.
 - `pihole/`: Pi-hole DNS (macvlan), not the LAN default: the ISP box does DHCP and DNS, currently under maintenance
 - `portainer/`: Portainer CE container management UI
 - `qdirstat/`: QDirStat disk usage analyzer (host `/` mounted read-only) behind Traefik + Authentik
-- `restic/`: Backups to the NAS every 2 h (Postgres and BookStack MariaDB dumps, `/data`, NAS shares) and copy to the Pi's WD My Cloud twice a week
+- `restic/`: Local backups every 2 h (Postgres and BookStack MariaDB dumps, `/data`), NAS files daily, and copy of both groups to the Pi's WD My Cloud twice a week ([schedule](restic/README.md))
 - `rpi/`: Raspberry Pi stacks (see [rpi/README.md](rpi/README.md))
 - `rustdesk/`: RustDesk self-hosted server (hbbs + hbbr)
 - `screeps/`: Screeps relay UI behind Traefik + Authentik

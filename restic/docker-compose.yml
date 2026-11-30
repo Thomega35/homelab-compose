@@ -17,11 +17,12 @@ services:
       - sh
       - -c
       - |
-        # Local NAS backup every 2 hours; Home Assistant backup daily at 02:00; pushed to the Pi NAS on Monday and Thursday at 02:00
+        # Local backup every 2 hours; NAS files daily at 02:00; copy both groups after NAS on Monday and Thursday
         cat > /etc/crontabs/root <<'EOF'
         0 0,4,6,8,10,12,14,16,18,20,22 * * * /home/thome/homelab-compose/restic/backup.sh > /proc/1/fd/1 2>&1
-        0 2 * * 0,2,3,5,6 /home/thome/homelab-compose/restic/backup.sh --ha > /proc/1/fd/1 2>&1
-        0 2 * * 1,4 /home/thome/homelab-compose/restic/backup.sh --ha --push > /proc/1/fd/1 2>&1
+        0 2 * * * /home/thome/homelab-compose/restic/backup.sh --ha > /proc/1/fd/1 2>&1
+        0 2 * * 0,2,3,5,6 /home/thome/homelab-compose/restic/backup.sh --nas > /proc/1/fd/1 2>&1
+        0 2 * * 1,4 /home/thome/homelab-compose/restic/backup.sh --nas --push > /proc/1/fd/1 2>&1
         * * * * * bash /home/thome/homelab-compose/restic/container-restarts.sh > /proc/1/fd/1 2>&1
         EOF
         exec crond -f -l 8
