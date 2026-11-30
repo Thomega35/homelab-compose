@@ -1,6 +1,8 @@
+x-nextcloud-image: &nextcloud-image nextcloud:35.0.3
+
 services:
   nextcloud:
-    image: nextcloud:35.0.3
+    image: *nextcloud-image
     depends_on:
       postgres:
         condition: service_healthy
@@ -9,7 +11,7 @@ services:
     volumes:
       - /data/nextcloud/code:/var/www/html
       - /mnt/nas:/data        # <- NAS mount here
-    environment:
+    environment: &nextcloud-environment
       - APACHE_DISABLE_REWRITE_IP=true
       - TRUSTED_PROXIES=10.0.0.0/8 172.16.0.0/8
       - OVERWRITEHOST=nextcloud.thomega.fr
@@ -30,6 +32,26 @@ services:
       - 'traefik.docker.network=traefik-net'
     networks:
       - traefik-net
+      - nextcloud-internal
+
+  cron:
+    image: *nextcloud-image
+    entrypoint: /cron.sh
+    restart: unless-stopped
+    depends_on:
+      nextcloud:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - /data/nextcloud/code:/var/www/html
+      - /mnt/nas:/data
+    environment: *nextcloud-environment
+    labels:
+      - 'wud.watch=false'
+    networks:
       - nextcloud-internal
 
   postgres:

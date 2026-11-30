@@ -20,7 +20,7 @@ Simple Docker Compose files for my homelab services.
 - `minecraft/`: Minecraft server with the BlueMap web map
 - `n8n/`: Workflow automation behind Traefik + Authentik ([setup and backup notes](n8n/README.md))
 - `book-stack/`: BookStack with native Authentik OIDC and MariaDB ([backup and recovery tests](book-stack/README.md))
-- `nextcloud/`: Nextcloud with Postgres and Redis, data on the NAS
+- `nextcloud/`: Nextcloud with Postgres and Redis, data on the NAS ([operations and browsing investigation](nextcloud/README.md))
 - `obsidian/`: Obsidian desktop app in the browser (Selkies), vaults in `/data/obsidian/config`, behind Traefik + Authentik
 - `openspeedtest/`: OpenSpeedTest self-hosted speed test server
 - `palworld/`: Palworld dedicated server with a Discord whitelist bot
@@ -246,6 +246,7 @@ docker compose logs -f
 - `traefik/` creates the shared Docker network `traefik-net`; start this stack before other services that attach to it.
 - `homepage/` also joins `grafana_monitoring` (Loki) and `palworld_default` (Palworld REST API): start `grafana/` and `palworld/` first. Services and game settings are in `homepage/config.yml`.
 - `pihole/` uses macvlan with a static IP (`PIHOLE_IP`) and wildcard DNS for `*.thomega.fr` routed to the server (`SERVER_IP`); set them in `pihole/.env`. It is not the LAN DNS/DHCP server anymore (repeated outages, probably from the macvlan network): the ISP box handles both.
+- `nextcloud/` runs background jobs every five minutes in the `cron` service, sharing the app's configuration and NAS mount. Nextcloud's background job mode is set to Cron and its log level to Warning in the persistent app configuration; check them with `docker compose exec -u www-data nextcloud php occ config:app:get core backgroundjobs_mode` and `docker compose exec -u www-data nextcloud php occ config:system:get loglevel`. The external NAS storage keeps change detection enabled so Windows changes can be discovered.
 
 ## Host: NAS mounts before Docker
 
