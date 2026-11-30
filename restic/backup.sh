@@ -102,6 +102,12 @@ if ! bash "$SCRIPT_DIR/dump-mariadb.sh" "$BOOKSTACK_DB_CONTAINER" "$DUMP_DIR/$BO
   exit 1
 fi
 
+log "Backing up n8n SQLite database"
+if ! docker exec -i n8n node - < "${N8N_SQLITE_BACKUP_SCRIPT:-$SCRIPT_DIR/../n8n/backup-sqlite.cjs}"; then
+  log "ERROR: n8n SQLite backup failed; backup aborted"
+  exit 1
+fi
+
 # Size of the Immich originals from its database (scanning the NAS share takes far too long); thumbnails and encoded videos not included
 if immich=$(docker exec "$IMMICH_DB_CONTAINER" sh -c 'psql -U "$POSTGRES_USER" -d "${POSTGRES_DB:-immich}" -Atc "SELECT COALESCE(sum(\"fileSizeInByte\"), 0) FROM asset_exif"' 2>&1) \
     && [[ "$immich" =~ ^[0-9]+$ ]]; then

@@ -1,0 +1,36 @@
+services:
+  n8n:
+    image: n8nio/n8n:2.49.8
+    container_name: n8n
+    environment:
+      TZ: Europe/Paris
+      GENERIC_TIMEZONE: Europe/Paris
+      N8N_HOST: n8n.thomega.fr
+      N8N_PROTOCOL: https
+      N8N_EDITOR_BASE_URL: https://n8n.thomega.fr/
+      N8N_WEBHOOK_URL: https://n8n.thomega.fr/
+      N8N_PROXY_HOPS: "1"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_UNVERIFIED_PACKAGES_ENABLED: "false"
+    volumes:
+      - /data/n8n:/home/node/.n8n
+    networks:
+      - traefik-net
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=traefik-net'
+      - 'traefik.http.routers.n8n.rule=Host(`n8n.thomega.fr`)'
+      - 'traefik.http.routers.n8n.entrypoints=websecure'
+      - 'traefik.http.routers.n8n.middlewares=authentik-auth@docker'
+      - 'traefik.http.services.n8n.loadbalancer.server.port=5678'
+      - 'wud.tag.include=^\d+\.\d+\.\d+$$'
+      - 'wud.watch.digest=true'
+    restart: unless-stopped
+
+networks:
+  traefik-net:
+    external: true

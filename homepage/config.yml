@@ -190,6 +190,10 @@ groups:
         description: Backups to the NAS
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/restic.png
         containers: [restic]
+      - name: n8n
+        url: https://n8n.thomega.fr
+        icon: n8n
+        containers: [n8n]
 
   - name: App Admin/Tech Bro
     services:

@@ -7,6 +7,12 @@
 # BookStack MariaDB: consistent SQL dump in DUMP_DIR, restore-tested before exclusion
 /data/many-notes/bookstack/database
 
+# n8n live SQLite files are covered by its online backup in /data/n8n
+/data/n8n/database.sqlite
+/data/n8n/database.sqlite-wal
+/data/n8n/database.sqlite-shm
+/data/n8n/.backup-*.sqlite
+
 # Private recovery-test copies are not production backup sources
 /data/backups/restore-tests
 

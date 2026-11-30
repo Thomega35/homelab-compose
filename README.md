@@ -17,7 +17,8 @@ Simple Docker Compose files for my homelab services.
 - `lan-orangutan/`: LAN Orangutan network device scanner (host network)
 - `meshcentral/`: MeshCentral remote device management
 - `minecraft/`: Minecraft server with the BlueMap web map
-- `book-stack/`: BookStack OSCP documentation with native Authentik OIDC and MariaDB ([backup and recovery tests](book-stack/README.md))
+- `n8n/`: Workflow automation behind Traefik + Authentik ([setup and backup notes](n8n/README.md))
+- `book-stack/`: BookStack with native Authentik OIDC and MariaDB ([backup and recovery tests](book-stack/README.md))
 - `nextcloud/`: Nextcloud with Postgres and Redis, data on the NAS
 - `obsidian/`: Obsidian desktop app in the browser (Selkies), vaults in `/data/obsidian/config`, behind Traefik + Authentik
 - `openspeedtest/`: OpenSpeedTest self-hosted speed test server
@@ -69,6 +70,7 @@ graph LR
         Pihole[Pi-hole]
         TheLounge[The Lounge]
         Obsidian
+        N8n[n8n]
     end
 
     subgraph OIDC["Authentik OAuth2 / OIDC (app login)"]
@@ -81,7 +83,7 @@ graph LR
         Excalidash
         Meshcentral[MeshCentral]
         Genealogy[Gramps Web]
-        BookStack[BookStack OSCP docs]
+        BookStack[BookStack]
     end
 
     subgraph Public["Traefik only (no Authentik)"]
@@ -167,7 +169,7 @@ Every web app goes through Traefik. Authentik (`auth.thomega.fr`) protects them 
 
 | Mode | Apps |
 | --- | --- |
-| **Forward-auth** (Traefik `authentik-auth@docker` middleware + Authentik proxy provider, login before the app loads) | Homepage, Traefik dashboard, Prometheus, Immich Kiosk, Zigbee2MQTT, BentoPDF, Screeps, Super Productivity, Uptime Kuma, What's Up Docker, Pi-hole (`/admin/img` + `/api` bypass), LAN Orangutan, QDirStat, VS Code, The Lounge, Obsidian |
+| **Forward-auth** (Traefik `authentik-auth@docker` middleware + Authentik proxy provider, login before the app loads) | Homepage, Traefik dashboard, Prometheus, Immich Kiosk, Zigbee2MQTT, BentoPDF, Screeps, Super Productivity, Uptime Kuma, What's Up Docker, Pi-hole (`/admin/img` + `/api` bypass), LAN Orangutan, QDirStat, VS Code, The Lounge, Obsidian, n8n |
 | **OAuth2 / OIDC** (Authentik OAuth2 provider, "Login with Authentik" in the app) | Grafana, Immich, Nextcloud, Home Assistant, Portainer, Dawarich, Excalidash, MeshCentral, Gramps Web, BookStack |
 | **None** (public) | OpenSpeedTest, BlueMap (Minecraft map) |
 
@@ -203,6 +205,7 @@ docker compose logs -f
 ## URLs
 
 - Homepage: `https://thomega.fr`
+- n8n: `https://n8n.thomega.fr`
 - BentoPDF: `https://pdf.thomega.fr`
 - BlueMap (Minecraft map): `https://minecraft.thomega.fr`
 - Dawarich: `https://dawa.thomega.fr`
@@ -226,7 +229,7 @@ docker compose logs -f
 - Traefik dashboard: `https://traefik.thomega.fr`
 - Authentik: `https://auth.thomega.fr`
 - MeshCentral: `https://mesh.thomega.fr`
-- BookStack (OSCP): `https://oscp.thomega.fr`
+- BookStack: `https://oscp.thomega.fr`
 - Pi-hole: `https://hole.thomega.fr`
 - Uptime Kuma: `https://upk.thomega.fr`
 - VS Code: `https://vscode.thomega.fr`
