@@ -248,6 +248,36 @@ docker compose logs -f
 - `pihole/` uses macvlan with a static IP (`PIHOLE_IP`) and wildcard DNS for `*.thomega.fr` routed to the server (`SERVER_IP`); set them in `pihole/.env`. It is not the LAN DNS/DHCP server anymore (repeated outages, probably from the macvlan network): the ISP box handles both.
 - `nextcloud/` runs background jobs every five minutes in the `cron` service, sharing the app's configuration and NAS mount. Nextcloud's background job mode is set to Cron and its log level to Warning in the persistent app configuration; check them with `docker compose exec -u www-data nextcloud php occ config:app:get core backgroundjobs_mode` and `docker compose exec -u www-data nextcloud php occ config:system:get loglevel`. The external NAS storage keeps change detection enabled so Windows changes can be discovered.
 
+## Host: VS Code remote access from the CLI
+
+When the host has no graphical desktop, the standalone VS Code CLI can share this repository through a secure tunnel. The `code` command may instead resolve to VS Code Server's file-opening CLI, which does not support tunnels. Install the standalone CLI as the normal user who owns the workspace (not as `root`):
+
+```bash
+mkdir -p "$HOME/.local/share/vscode-cli"
+cd "$HOME/.local/share/vscode-cli"
+curl -L --fail 'https://update.code.visualstudio.com/latest/cli-linux-x64/stable' \
+  -o vscode_cli.tar.gz
+tar -xzf vscode_cli.tar.gz
+```
+
+Start the tunnel from the repository root:
+
+```bash
+cd <repository-path>
+umask 077
+mkdir -p "$HOME/.cache/vscode-tunnel"
+"$HOME/.local/share/vscode-cli/code" tunnel --accept-server-license-terms --name homelab-compose \
+  > "$HOME/.cache/vscode-tunnel/homelab-compose.log" 2>&1
+```
+
+The tunnel command stays running. In another terminal, follow its sign-in instructions. When prompted, open <https://github.com/login/device> and enter the one-time code shown in the host terminal. Never add that code to this README or share it:
+
+```bash
+tail -f "$HOME/.cache/vscode-tunnel/homelab-compose.log"
+```
+
+Complete the requested account sign-in, then open [vscode.dev/agents](https://vscode.dev/agents) and connect to `homelab-compose`. Authenticate in the browser with the account authorized for the tunnel. Keep the tunnel process running while using the remote workspace. Check its state with `"$HOME/.local/share/vscode-cli/code" tunnel status`; stop the tunnel with Ctrl+C in the terminal running it. This is separate from the `vscode/` code-server web app listed above.
+
 ## Host: NAS mounts before Docker
 
 The NAS shares `/mnt/nas` (restic repository, Nextcloud data) and `/mnt/nas-images` (Immich uploads) are CIFS mounts in the host `/etc/fstab` (`_netdev`). NetworkManager can report the network online at boot before the LAN interface has an address. The mounts then fail with `cifs_mount failed w/return code = -101` (network unreachable) and Docker starts with empty mountpoints:
