@@ -2,6 +2,8 @@
 config.json
 /todo.md
 /homeassistant/shutter-card.js
+/local-ai/docker-compose.yml
+/local-ai/model-proxy.conf
 .private/
 grafana/secrets/*
 !grafana/secrets/*.dist

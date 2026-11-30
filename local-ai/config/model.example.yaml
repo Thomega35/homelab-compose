@@ -1,0 +1,4 @@
+model:
+  provider: custom
+  default: local
+  base_url: http://hermes-model-proxy:8081/v1

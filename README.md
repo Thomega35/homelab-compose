@@ -15,6 +15,7 @@ Simple Docker Compose files for my homelab services.
 - `homepage/`: Custom homepage on `thomega.fr` (service status, server/NAS/Pi storage with Immich & backup share, Minecraft & Palworld overview) behind Authentik
 - `immich-app/`: Immich stack (server, ML, Redis, Postgres) and Immich Kiosk
 - `lan-orangutan/`: LAN Orangutan network device scanner (host network)
+- `local-ai/`: Hermes Agent with a local Windows model, behind Traefik + Authentik
 - `meshcentral/`: MeshCentral remote device management
 - `minecraft/`: Minecraft server with the BlueMap web map
 - `n8n/`: Workflow automation behind Traefik + Authentik ([setup and backup notes](n8n/README.md))
@@ -84,6 +85,7 @@ graph LR
         Meshcentral[MeshCentral]
         Genealogy[Gramps Web]
         BookStack[BookStack]
+        Hermes[Hermes Agent]
     end
 
     subgraph Public["Traefik only (no Authentik)"]
@@ -161,6 +163,8 @@ graph LR
 
     Rustdesk[RustDesk hbbs] --> Hbbr[RustDesk hbbr]
     BeeperBridge[Beeper WhatsApp and Instagram bridges] -->|outbound websocket| Internet
+    Hermes --> ModelProxy[Hermes model proxy]
+    ModelProxy -->|private SSH tunnel| WindowsModel[llama.cpp on Windows]
 ```
 
 ## Authentication
@@ -170,12 +174,12 @@ Every web app goes through Traefik. Authentik (`auth.thomega.fr`) protects them 
 | Mode | Apps |
 | --- | --- |
 | **Forward-auth** (Traefik `authentik-auth@docker` middleware + Authentik proxy provider, login before the app loads) | Homepage, Traefik dashboard, Prometheus, Immich Kiosk, Zigbee2MQTT, BentoPDF, Screeps, Super Productivity, Uptime Kuma, What's Up Docker, Pi-hole (`/admin/img` + `/api` bypass), LAN Orangutan, QDirStat, VS Code, The Lounge, Obsidian, n8n |
-| **OAuth2 / OIDC** (Authentik OAuth2 provider, "Login with Authentik" in the app) | Grafana, Immich, Nextcloud, Home Assistant, Portainer, Dawarich, Excalidash, MeshCentral, Gramps Web, BookStack |
+| **OAuth2 / OIDC** (Authentik OAuth2 provider, "Login with Authentik" in the app) | Grafana, Immich, Nextcloud, Home Assistant, Portainer, Dawarich, Excalidash, MeshCentral, Gramps Web, BookStack, Hermes |
 | **None** (public) | OpenSpeedTest, BlueMap (Minecraft map) |
 
 Not web apps: RustDesk, Minecraft, Palworld, Restic, Beeper bridges. The Pi services (`rpi/`) are LAN-only.
 
-Most OIDC clients are configured in each app's UI (Immich, Nextcloud, Home Assistant, Portainer). The `.env`-based clients are Grafana, Dawarich, Excalidash, BookStack, and Gramps Web; MeshCentral uses `config.json`.
+Most OIDC clients are configured in each app's UI (Immich, Nextcloud, Home Assistant, Portainer). The `.env`-based clients are Grafana, Dawarich, Excalidash, BookStack, Gramps Web, and Hermes; MeshCentral uses `config.json`.
 
 
 
@@ -205,6 +209,7 @@ docker compose logs -f
 ## URLs
 
 - Homepage: `https://thomega.fr`
+- Hermes Agent: `https://hermes.thomega.fr`
 - n8n: `https://n8n.thomega.fr`
 - BentoPDF: `https://pdf.thomega.fr`
 - BlueMap (Minecraft map): `https://minecraft.thomega.fr`
