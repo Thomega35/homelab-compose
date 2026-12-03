@@ -1,0 +1,8 @@
+{
+  "domain": "tuya_shutter_retry",
+  "name": "Tuya shutter retry",
+  "version": "1.0.0",
+  "documentation": "https://github.com/Thomega35/homelab-compose",
+  "dependencies": ["cover", "persistent_notification", "tuya"],
+  "codeowners": []
+}

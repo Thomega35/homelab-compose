@@ -1,0 +1,16 @@
+command:
+  name: Command a Tuya shutter with retries
+  description: Retry Tuya command rejections for up to ten minutes.
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: cover
+    direction:
+      required: true
+      selector:
+        select:
+          options:
+            - open
+            - close
